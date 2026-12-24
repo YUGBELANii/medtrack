@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yugbelani.medtrack.reminders.ReminderScheduler
 
 data class MedicationUiState(
     val medications: List<Medication> = emptyList(),
@@ -49,7 +50,9 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) {
-                    store.saveMedication(Medication(JsonMedicationStore.newId(), cleanName, cleanDosage, times, instructions.trim()))
+                    val medication = Medication(JsonMedicationStore.newId(), cleanName, cleanDosage, times, instructions.trim())
+                    store.saveMedication(medication)
+                    ReminderScheduler.scheduleMedication(getApplication(), medication)
                     store.getMedications() to store.getHistory()
                 }
             }.onSuccess { (medications, history) ->
@@ -62,6 +65,7 @@ class MedicationViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) {
+                    store.getMedications().firstOrNull { it.id == id }?.let { ReminderScheduler.cancelMedication(getApplication(), it) }
                     store.deleteMedication(id)
                     store.getMedications() to store.getHistory()
                 }
