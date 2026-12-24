@@ -350,3 +350,69 @@ private fun EmptyCard(title: String, description: String) {
         }
     }
 }
+@Composable
+private fun SettingsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val alarmManager = context.getSystemService(android.content.Context.ALARM_SERVICE) as AlarmManager
+    val exactAlarmAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+
+    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text("Reminder reliability", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    if (exactAlarmAllowed) "Exact alarms: allowed" else "Exact alarms: not allowed",
+                    color = if (exactAlarmAllowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "Allow exact alarms so Android can deliver medicine reminders close to the times you set. If unavailable, the app uses a less precise fallback.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !exactAlarmAllowed) {
+                    Button(onClick = {
+                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                        intent.data = Uri.parse("package:" + context.packageName)
+                        context.startActivity(intent)
+                    }) {
+                        Text("Allow exact alarms")
+                    }
+                }
+                OutlinedButton(onClick = {
+                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    context.startActivity(intent)
+                }) {
+                    Text("Notification settings")
+                }
+            }
+        }
+
+        Text("Your data", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Stored on this phone", fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Medicine names, schedules and dose history stay in MedTrack's private app storage. No account or cloud sync is used.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Text(
+            "Important: Android battery controls and manufacturer-specific background restrictions can still delay reminders. Keep MedTrack notifications enabled. MedTrack is a reminder and tracking aid, not a substitute for medical advice.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun EmptyCard(title: String, description: String) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, fontWeight = FontWeight.SemiBold)
+            Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
