@@ -1,29 +1,36 @@
 # MedTrack
 
-A local-first Android medication companion focused on dependable reminders and clear dose history.
+A local-first Android medication reminder and dose tracker built with Kotlin and Jetpack Compose.
 
-## Initial architecture
+## Current features
+- Add medicines with dosage notes, multiple daily reminder times, and optional instructions.
+- Daily reminder notifications using Android alarms.
+- Restore reminders after device restart, time changes, and timezone changes.
+- Mark doses as taken or skipped and review dose history.
+- Local JSON storage in the app's private storage; no account or cloud service.
+- Android launcher icon and notification icon.
+- Settings screen for exact-alarm and notification permissions.
 
-- **Platform:** Native Android
-- **Language:** Kotlin
-- **UI:** Jetpack Compose + Material 3
-- **Architecture:** UI / ViewModel / Repository layers (MVVM + unidirectional state flow)
-- **Persistence:** Room (planned as the first data-layer milestone)
-- **Reminders:** Android AlarmManager + Notification APIs
-- **Background maintenance:** WorkManager
-- **Cloud:** Optional backup only; never required for reminders
+## Build
+Open the project in Android Studio and run the `app` configuration, or use:
 
-## Project status
+```bash
+gradle :app:assembleDebug
+```
 
-This repository currently contains the initial Android application shell. Medication persistence, schedule calculation, alarm scheduling, reboot recovery, inventory, and reporting are not implemented yet.
+The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions uploads it as the `medtrack-debug-apk` artifact.
 
-## Development
+## First-run setup
+1. Install and open MedTrack.
+2. Allow notifications when Android asks.
+3. Open **Settings** and allow exact alarms if Android offers that option.
+4. Add medicines and enter only the schedule and dosage instructions from your prescription.
+5. Confirm notifications are enabled for MedTrack in Android system settings.
 
-Open the project in the latest stable Android Studio with Android SDK 36 and JDK 17 installed. Sync the Gradle project and run the `app` configuration on an Android device or emulator.
+## Reliability notes
+Android may delay notifications when battery restrictions are aggressive or notifications are disabled. On Samsung devices, check Settings → Apps → MedTrack → Notifications and Battery, and allow background activity if needed. Exact alarms may require a separate Android permission. When exact-alarm access is unavailable, the app uses an inexact fallback, which can be delayed.
 
-## Safety principles
+MedTrack is a reminder and record-keeping aid. It does not prescribe medicines, calculate doses, or recommend changing a prescribed schedule. Always follow the instructions from your treating clinician.
 
-- The app records the user's prescribed instructions; it does not prescribe or adjust doses.
-- Dose actions must be explicit and auditable.
-- Local reminders must not depend on network connectivity.
-- If Android permissions or device restrictions prevent reliable alerts, the app must disclose that state.
+## Data
+Medication and dose-history JSON files are stored in the app's private files directory. Clearing app data or uninstalling the app removes this local data. Export/import backup is not implemented yet; keep your own prescription and treatment records separately.
